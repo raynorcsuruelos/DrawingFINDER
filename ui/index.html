@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>Drawing Finder</title>
+<script>try{const t=localStorage.getItem("drawing-finder.theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch{}</script>
+<style>
+:root{--bg:#edf1f7;--card:#fff;--tx:#142033;--mu:#5c6879;--ln:#d3dbe6;--ac:#0b5cad;--on:#fff;--hl:#ffe49a;--ok:#12703f;--err:#a43d19;color-scheme:light;box-sizing:border-box}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#111720;--card:#1a222d;--tx:#e6ecf5;--mu:#8e9bb0;--ln:#2a3544;--ac:#5eaaff;--on:#06182e;--hl:#5b4800;--ok:#5fd394;--err:#ffaf8a;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#111720;--card:#1a222d;--tx:#e6ecf5;--mu:#8e9bb0;--ln:#2a3544;--ac:#5eaaff;--on:#06182e;--hl:#5b4800;--ok:#5fd394;--err:#ffaf8a;color-scheme:dark}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}
+[hidden]{display:none!important}button,input,select{font:inherit}button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid color-mix(in srgb,var(--ac) 45%,transparent);outline-offset:2px;border-color:var(--ac)}
+header,main,.toolkit-footer{max-width:880px;margin:auto;padding:0 16px}header{padding-top:18px;padding-bottom:14px}.head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand{display:flex;align-items:center;gap:12px;min-width:0}.brand h1{margin:0;font-size:26px;letter-spacing:-.02em;white-space:nowrap}.brand h1 b{color:var(--ac)}.logo{width:46px;height:46px;flex:none;display:block}.gear-rotor{transform-box:fill-box;transform-origin:center;animation:gear-turn 9s linear infinite}.gear-two{animation-direction:reverse;animation-duration:6.5s}@keyframes gear-turn{to{transform:rotate(360deg)}}
+.ruler{height:10px;margin:12px 0 0;background:repeating-linear-gradient(90deg,var(--mu) 0 1px,transparent 1px 8px) bottom/100% 5px no-repeat,repeating-linear-gradient(90deg,var(--mu) 0 1px,transparent 1px 40px) bottom/100% 10px no-repeat;opacity:.55}
+.stat{color:var(--mu);font-size:12px;margin-top:1px}.header-actions{display:flex;align-items:center;gap:8px}.btn{font-weight:650;color:var(--tx);background:var(--card);border:1.5px solid var(--ln);border-radius:10px;padding:10px 14px;min-height:42px;cursor:pointer;white-space:nowrap}.btn:hover{border-color:var(--ac)}.btn:disabled{opacity:.45;cursor:not-allowed}.primary{color:var(--on);background:var(--ac);border-color:var(--ac)}.home{background:color-mix(in srgb,var(--ac) 10%,var(--card));color:var(--ac)}
+.tools-wrap{position:relative}.tools-menu{position:absolute;right:0;top:calc(100% + 7px);width:226px;background:var(--card);border:1px solid var(--ln);box-shadow:0 12px 28px #0003;border-radius:14px;padding:6px;z-index:20}.tools-menu button{display:block;width:100%;min-height:44px;text-align:left;padding:10px 12px;border:0;border-radius:9px;background:transparent;color:var(--tx);font-weight:600;cursor:pointer}.tools-menu button:hover{background:color-mix(in srgb,var(--ac) 12%,var(--card));color:var(--ac)}.tools-menu button:disabled{opacity:.5;cursor:default}.menu-sep{border:0;border-top:1px solid var(--ln);margin:5px}
+.card{background:var(--card);border:1px solid var(--ln);border-radius:16px;padding:16px;margin:0 0 14px}.search-shell{position:relative}.search-shell input{width:100%;border:1.5px solid var(--ln);border-radius:12px;background:var(--card);color:var(--tx);padding:15px 48px 15px 44px;font-size:17px;min-height:54px}.search-shell input::-webkit-search-cancel-button{display:none}.search-icon{position:absolute;left:15px;top:50%;transform:translateY(-50%);width:18px;height:18px;border:2px solid var(--mu);border-radius:50%;pointer-events:none}.search-icon:after{content:"";position:absolute;right:-6px;bottom:-4px;width:8px;height:2px;background:var(--mu);transform:rotate(45deg);border-radius:1px}.clear{position:absolute;right:7px;top:50%;transform:translateY(-50%);background:none;color:var(--mu);border:0;font-size:25px;min-width:37px;min-height:40px;cursor:pointer;border-radius:8px}.clear:hover{background:var(--bg)}
+.folder-row{display:flex;align-items:center;gap:10px;justify-content:space-between;margin-top:13px;min-width:0}.folder-info{min-width:0;display:flex;align-items:center;gap:9px}.status-dot{width:8px;height:8px;background:var(--mu);border-radius:50%;flex:none}.status-dot.connected{background:var(--ok)}.folder-label{font-size:13px;font-weight:650;overflow-wrap:anywhere}.folder-meta{font-size:12px;color:var(--mu);overflow-wrap:anywhere}.small-btn{font-size:13px;padding:7px 12px;min-height:35px}.notice{padding:12px 14px;border-radius:10px;border:1px solid var(--ln);background:var(--card);color:var(--mu);font-size:14px;margin-bottom:12px;overflow-wrap:anywhere}.notice.error{border-left:4px solid var(--err);color:var(--err)}
+.empty{padding:28px 12px;text-align:center;color:var(--mu);font-size:14px}.empty strong{color:var(--tx);font-size:17px;display:block;margin-bottom:6px}.empty p{margin:6px 0 14px}.empty .btn{margin-top:4px}.empty .icon{width:48px;height:48px;margin:0 auto 12px;border:1px solid var(--ln);border-radius:12px;background:var(--card);display:grid;place-items:center;color:var(--ac);font-size:25px}
+.result-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:20px 0 8px}.result-bar h2{font-size:12px;text-transform:uppercase;letter-spacing:.07em;color:var(--mu);margin:0;display:flex;gap:8px;align-items:center}.result-count{background:var(--ln);color:var(--tx);border-radius:9px;padding:1px 7px}
+.sort{width:auto;max-width:52%;font-size:13px;background:var(--card);color:var(--tx);border:1px solid var(--ln);border-radius:9px;padding:8px;min-height:36px}
+.row{display:flex;align-items:flex-start;gap:12px;width:100%;text-align:left;color:var(--tx);background:var(--card);border:1px solid var(--ln);border-radius:12px;padding:12px 13px;margin-bottom:7px;cursor:pointer;min-width:0}.row:hover{border-color:var(--ac);background:color-mix(in srgb,var(--ac) 3%,var(--card))}.pdf-icon{display:grid;place-items:center;border:1px solid color-mix(in srgb,var(--ac) 36%,var(--ln));background:color-mix(in srgb,var(--ac) 8%,var(--card));color:var(--ac);width:39px;height:45px;flex:none;font-size:10px;font-weight:800;border-radius:7px;letter-spacing:.04em}.file-info{flex:1;min-width:0}.filename{display:block;font-size:15px;font-weight:700;overflow-wrap:anywhere;line-height:1.3}.filepath{color:var(--mu);font-size:12px;display:block;margin-top:3px;overflow-wrap:anywhere}.file-date{color:var(--mu);font-size:12px;display:block;margin-top:4px;font-variant-numeric:tabular-nums}.open-arrow{color:var(--ac);font-size:18px;flex:none;align-self:center}.load-more{display:flex;justify-content:center;margin-top:12px}.toolkit-footer{margin:36px auto 24px;padding:16px;text-align:center;border-top:1px solid var(--ln);color:var(--mu);font-size:12px}.footer-subtitle{font-weight:700;color:var(--ac);letter-spacing:.02em;margin-bottom:4px}.loading{display:inline-block;width:15px;height:15px;border:2px solid var(--ln);border-top-color:var(--ac);border-radius:50%;animation:gear-turn .7s linear infinite;vertical-align:middle;margin-right:6px}
+@media(max-width:600px){header{padding:12px 12px 10px}main{padding:0 12px}.brand{gap:9px}.brand h1{font-size:clamp(19px,5vw,25px)}.logo{width:42px;height:42px}.head{flex-wrap:wrap}.header-actions{margin-left:auto}.btn{padding:9px 11px}.card{padding:12px}.row{padding:11px 10px}.pdf-icon{width:32px;height:39px}.folder-row{gap:6px}.folder-meta{font-size:11px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important}}
+.finder{position:sticky;top:env(safe-area-inset-top,0px);z-index:10}mark{background:var(--hl);color:inherit;border-radius:2px}.row:focus-visible{outline:3px solid var(--ac);outline-offset:1px;scroll-margin-top:150px}.keys{font-size:12px;color:var(--mu);margin:0 0 8px}@media(hover:none){.keys{display:none}}
+</style>
+</head>
+<body>
+<header>
+  <div class="head"><div class="brand"><svg aria-label="Two animated interlocking gears rotating in opposite directions" class="logo gear-logo" role="img" viewBox="0 0 64 64"><rect fill="var(--ac)" height="64" rx="14" width="64"></rect><g transform="translate(24 25)"><g class="gear-rotor gear-one"><polygon fill="white" points="0.00,-14.04 2.82,-17.78 5.56,-17.12 6.37,-12.51 8.25,-11.36 12.73,-12.73 14.56,-10.58 12.51,-6.37 13.35,-4.34 17.78,-2.82 18.00,0.00 13.87,2.20 13.35,4.34 16.04,8.17 14.56,10.58 9.93,9.93 8.25,11.36 8.17,16.04 5.56,17.12 2.20,13.87 0.00,14.04 -2.82,17.78 -5.56,17.12 -6.37,12.51 -8.25,11.36 -12.73,12.73 -14.56,10.58 -12.51,6.37 -13.35,4.34 -17.78,2.82 -18.00,0.00 -13.87,-2.20 -13.35,-4.34 -16.04,-8.17 -14.56,-10.58 -9.93,-9.93 -8.25,-11.36 -8.17,-16.04 -5.56,-17.12 -2.20,-13.87"></polygon><circle fill="var(--ac)" r="6.7"></circle><circle fill="white" r="2.5"></circle></g></g><g transform="translate(44 44)"><g class="gear-rotor gear-two"><polygon fill="white" points="0.00,-10.14 2.54,-12.75 4.97,-12.01 5.63,-8.43 7.17,-7.17 10.81,-7.22 12.01,-4.97 9.95,-1.98 10.14,0.00 12.75,2.54 12.01,4.97 8.43,5.63 7.17,7.17 7.22,10.81 4.97,12.01 1.98,9.95 0.00,10.14 -2.54,12.75 -4.97,12.01 -5.63,8.43 -7.17,7.17 -10.81,7.22 -12.01,4.97 -9.95,1.98 -10.14,0.00 -12.75,-2.54 -12.01,-4.97 -8.43,-5.63 -7.17,-7.17 -7.22,-10.81 -4.97,-12.01 -1.98,-9.95"></polygon><circle fill="var(--ac)" r="4.8"></circle><circle fill="white" r="1.8"></circle></g></g></svg><div><h1>Drawing <b>Finder</b></h1><div class="stat" id="version">V1.1</div></div></div>
+  <div class="header-actions"><div class="tools-wrap"><button class="btn" id="menuBtn" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="menu">Menu ▾</button>
+  <div class="tools-menu" id="menu" hidden><button id="chooseMenu">Choose drawing folder</button><button id="refreshMenu">Refresh folder</button><button id="reconnectMenu" hidden>Reconnect folder</button><button id="removeMenu">Disconnect folder</button><hr class="menu-sep"><button id="themeMenu">Theme: System</button><button id="helpMenu">Help</button><button id="quitMenu" hidden>Exit Drawing Finder</button></div></div></div></div>
+  <div class="ruler"></div>
+</header>
+<main>
+  <div class="card finder">
+    <div class="search-shell"><span class="search-icon" aria-hidden="true"></span><input type="search" id="search" placeholder="Search tool, drawing number, wiring diagram..." aria-label="Search drawings" autocomplete="off" spellcheck="false"><button id="clearBtn" class="clear" aria-label="Clear search" hidden>×</button></div>
+    <div class="folder-row"><div class="folder-info"><span class="status-dot" id="folderDot"></span><div><div class="folder-label" id="folderLabel">No drawing folder connected</div><div class="folder-meta" id="folderMeta">Choose a folder to index its PDFs.</div></div></div><button class="btn small-btn" id="folderBtn">Choose folder</button></div>
+  </div>
+  <div id="notice" role="status" class="notice" hidden></div>
+  <section id="empty" class="empty" aria-live="polite"><span class="icon" aria-hidden="true">▤</span><strong id="emptyTitle">Choose your drawing folder</strong><p id="emptyText">Drawing Finder includes PDFs in all subfolders.</p><button class="btn primary" id="emptyChoose">Choose folder</button></section>
+  <section id="results" hidden aria-label="Drawing results"><div class="result-bar"><h2>Drawings <span class="result-count" id="count">0</span></h2><select class="sort" id="sort" aria-label="Sort drawing results"><option value="relevance">Best match</option><option value="newest">Newest modified</option><option value="oldest">Oldest modified</option><option value="name">Filename A–Z</option></select></div><p class="keys">Enter opens the top result. Arrow keys move. / jumps to search.</p><div id="list"></div><div class="load-more" id="moreWrap" hidden><button class="btn" id="moreBtn"></button></div></section>
+  <input type="file" id="folderInput" webkitdirectory multiple hidden>
+  <dialog id="help" style="max-width:calc(100% - 28px);width:470px;border:1px solid var(--ln);border-radius:16px;background:var(--card);color:var(--tx);padding:20px"><h2 style="margin:0 0 10px;font-size:20px">Using Drawing Finder</h2><p>Choose your main drawing folder. PDF filenames and subfolder names are indexed without changing your documents.</p><p><b>Search:</b> enter a tool name (SPDRS), a drawing/part number, or multiple terms (SPDRS wiring diagram). Searches are case-insensitive and tolerate common separators and wiring-diagram abbreviations.</p><p><b>Dates:</b> the displayed modified timestamp comes from the original file, not the time it was indexed. It may differ from the drawing's revision or issue date.</p><p id="helpOpen"></p><button class="btn primary" id="closeHelp">Close</button></dialog>
+</main>
+<footer class="toolkit-footer"><div class="footer-subtitle">raynorcsuruelos</div>Drawing Finder</footer>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const el={search:$("search"),list:$("list"),empty:$("empty"),results:$("results"),count:$("count"),sort:$("sort"),notice:$("notice")};
+const token=new URLSearchParams(location.hash.slice(1)).get("native");
+const tauri=window.__TAURI__;const native=Boolean(tauri)||Boolean(token && /^https?:$/.test(location.protocol) && ["127.0.0.1","localhost"].includes(location.hostname));
+let records=[],folderName="",handle=null,ready=false,busy=false,limit=100,visible=[],searchTimer,dbPromise=null,noticeTimer;
+const collator=new Intl.Collator(undefined,{numeric:true,sensitivity:"base"});
+const dt=new Intl.DateTimeFormat(undefined,{year:"numeric",month:"short",day:"2-digit",hour:"2-digit",minute:"2-digit"});
+function normalize(s){return String(s||"").normalize("NFKD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^\p{L}\p{N}]+/gu," ").trim()}
+function compact(s){return normalize(s).replace(/ /g,"")}
+function indexRecord(r){const parts=String(r.path||r.name).split(/[\\/]/);if(parts.length>1&&parts[0]===folderName)parts.shift();r.shown=parts.slice(0,-1).join(" / ");r.nameNorm=normalize(r.name.replace(/\.pdf$/i,""));r.pathNorm=parts.map(normalize).join(" ");r.nameCompact=compact(r.nameNorm);r.pathCompact=parts.map(compact).join(" ");return r}
+const diagramTerms=["wiring diagram","wire diagram","wiring","schematic diagram","schematic","wd","w d","interconnect diagram","connection diagram"];
+function queryGroups(q){
+  let n=normalize(q);let alias=false;
+  n=n.replace(/\b(wiring diagrams?|wire diagrams?|wiring|schematic diagrams?|schematics?|wd|w d|interconnect diagrams?|connection diagrams?)\b/g,()=>{alias=true;return " "});
+  const tokens=n.trim().split(/ +/).filter(Boolean);
+  return {tokens,alias,raw:normalize(q),remaining:n.trim()};
+}
+function isShortNumber(t){return /^\d{1,3}$/.test(t)}
+function matchesTerm(r,t){if(isShortNumber(t)){const re=new RegExp("(?<!\\d)0*"+t+"(?!\\d)");return re.test(r.nameNorm)||re.test(r.pathNorm)}return r.nameNorm.includes(t)||r.pathNorm.includes(t)||r.nameCompact.includes(t)||r.pathCompact.includes(t)}
+function scoreRecord(r,q){
+  if(!q.raw)return -1;
+  const alias=q.alias&&diagramTerms.some(t=>t==="wd"||t==="w d"?new RegExp("(?:^| )"+t+"(?: |$)").test(r.pathNorm)||new RegExp("(?:^| )"+t+"(?: |$)").test(r.nameNorm):r.pathNorm.includes(t)||r.nameNorm.includes(t));
+  if(q.alias&&!alias)return -1;
+  if(!q.tokens.every(t=>matchesTerm(r,t)))return -1;
+  let score=0;
+  const c=compact(q.remaining||q.raw);
+  if(r.nameCompact===c||r.nameCompact===compact(q.raw))score+=120;
+  if(r.nameNorm.includes(q.raw))score+=45;
+  if(c&&r.nameCompact.includes(c))score+=28;
+  for(const t of q.tokens){if(r.nameNorm.split(" ").includes(t))score+=12;else if(r.nameCompact.includes(t))score+=7;else score+=2}
+  if(alias)score+=8;
+  return score;
+}
+function dateText(ms){return Number.isFinite(ms)&&Math.abs(ms)<=8640000000000000&&ms!==0?dt.format(new Date(ms)):"Unknown"}
+function notify(msg,error=false){clearTimeout(noticeTimer);el.notice.hidden=!msg;el.notice.textContent=msg||"";el.notice.classList.toggle("error",error)}
+function updateFolder(){
+  $("folderDot").classList.toggle("connected",ready);
+  $("folderLabel").textContent=folderName||"No drawing folder connected";
+  $("folderMeta").textContent=busy?"Scanning PDFs…":ready?records.length.toLocaleString()+" PDF"+(records.length===1?"":"s")+" indexed · includes subfolders":folderName?"Folder needs to be reconnected":"Choose a folder to index its PDFs.";
+  $("folderBtn").textContent=folderName&&!ready?"Reconnect":ready?"Change folder":"Choose folder";
+  $("folderBtn").disabled=busy;$("folderBtn").hidden=!ready;$("chooseMenu").disabled=busy;$("refreshMenu").disabled=busy||!ready;$("removeMenu").disabled=busy||!folderName;
+  $("reconnectMenu").hidden=ready||!folderName;$("reconnectMenu").disabled=busy;
+}
+function setBusy(v){busy=v;updateFolder();render()}
+function render(){
+  const query=el.search.value.trim();$("clearBtn").hidden=!query;
+  el.results.hidden=true;el.empty.hidden=false;el.list.replaceChildren();
+  if(!ready){
+    $("emptyTitle").textContent=busy?"Scanning drawings…":folderName?"Reconnect your folder":"Choose your drawing folder";
+    $("emptyText").textContent=busy?"Reading local filenames and timestamps.":folderName?"Reconnect to access the original PDFs.":"Drawing Finder includes PDFs in all subfolders.";
+    $("emptyChoose").hidden=busy;$("emptyChoose").textContent=folderName?"Reconnect folder":"Choose folder";return;
+  }
+  if(!records.length){$("emptyTitle").textContent="No PDF drawings found";$("emptyText").textContent="Choose a different folder or add PDFs, then use Refresh folder.";$("emptyChoose").hidden=false;$("emptyChoose").textContent="Choose folder";return}
+  if(!query){$("emptyTitle").textContent="Search your drawings";$("emptyText").textContent="Enter a tool name, drawing number, or wiring diagram."; $("emptyChoose").hidden=true;return}
+  const q=queryGroups(query);visible=records.map(r=>({r,score:scoreRecord(r,q)})).filter(x=>x.score>=0);
+  const sort=el.sort.value;visible.sort((a,b)=>{
+    const nm=collator.compare(a.r.name,b.r.name)||collator.compare(a.r.path,b.r.path);
+    if(sort==="newest")return (b.r.modified||0)-(a.r.modified||0)||nm;
+    if(sort==="oldest")return (a.r.modified||Infinity)-(b.r.modified||Infinity)||nm;
+    if(sort==="name")return nm;
+    return b.score-a.score||nm;
+  });
+  if(!visible.length){$("emptyTitle").textContent="No matching drawings";$("emptyText").textContent="Try a shorter tool name, a drawing number, or another keyword.";$("emptyChoose").hidden=true;return}
+  el.empty.hidden=true;el.results.hidden=false;el.count.textContent=visible.length.toLocaleString();
+  appendRows(0,Math.min(limit,visible.length));
+}
+function mark(node,text){const words=queryGroups(el.search.value).tokens.sort((a,b)=>b.length-a.length).map(t=>isShortNumber(t)?"(?<!\\d)0*"+t+"(?!\\d)":t.replace(/[.*+?^${}()|[\]\\]/g,"\\$&"));if(!words.length){node.textContent=text;return}text.split(new RegExp("("+words.join("|")+")","gi")).forEach((part,i)=>{if(i%2){const m=document.createElement("mark");m.textContent=part;node.append(m)}else node.append(part)})}
+function appendRows(start,end){
+  const frag=document.createDocumentFragment();
+  for(let i=start;i<end;i++){
+    const r=visible[i].r,b=document.createElement("button");b.type="button";b.className="row";
+    const pdf=document.createElement("span");pdf.className="pdf-icon";pdf.textContent="PDF";
+    const info=document.createElement("span");info.className="file-info";
+    const label=document.createElement("span");label.className="filename";mark(label,r.name);
+    const path=document.createElement("span");path.className="filepath";mark(path,r.shown||"Top folder");
+    const date=document.createElement("span");date.className="file-date";date.textContent="Modified: "+dateText(r.modified);date.title=dateText(r.modified)!=="Unknown"?new Date(r.modified).toISOString():"Timestamp unavailable";
+    const arrow=document.createElement("span");arrow.className="open-arrow";arrow.textContent="↗";arrow.setAttribute("aria-hidden","true");
+    info.append(label,path,date);b.append(pdf,info,arrow);b.setAttribute("aria-label","Open "+r.name+" — "+date.textContent);b.onclick=()=>openDrawing(r);frag.append(b);
+  }el.list.append(frag);$("moreWrap").hidden=end>=visible.length;$("moreBtn").textContent="Show "+Math.min(100,visible.length-end)+" more ("+(visible.length-end).toLocaleString()+" remaining)";
+}
+function applyState(s){folderName=s.folder||"";records=(s.records||[]).map(indexRecord);ready=Boolean(s.connected);limit=100;updateFolder();render();if(s.warning)notify(s.warning,true);else notify("");}
+async function api(action,data){if(tauri){try{return await tauri.core.invoke(action==="open"?"open_pdf":action,data||{})}catch(e){throw new Error(String(e))}}const r=await fetch("/api/"+action,{method:"POST",headers:{"Content-Type":"application/json","X-Drawing-Token":token},body:JSON.stringify(data||{}),cache:"no-store"});if(!r.ok){let v;try{v=await r.json()}catch{}throw new Error(v?.error||"Drawing Finder request failed.")}return r.json()}
+function openDB(){if(dbPromise)return dbPromise;dbPromise=new Promise((resolve,reject)=>{const req=indexedDB.open("drawing-finder-v1",1);req.onupgradeneeded=()=>req.result.createObjectStore("settings");req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);req.onblocked=()=>reject(new Error("Storage blocked"))});return dbPromise}
+async function dbGet(k){const db=await openDB();return new Promise((res,rej)=>{const req=db.transaction("settings").objectStore("settings").get(k);req.onsuccess=()=>res(req.result);req.onerror=()=>rej(req.error)})}
+async function dbSet(k,v){const db=await openDB();return new Promise((res,rej)=>{const tx=db.transaction("settings","readwrite");if(v==null)tx.objectStore("settings").delete(k);else tx.objectStore("settings").put(v,k);tx.oncomplete=()=>res();tx.onerror=()=>rej(tx.error);tx.onabort=()=>rej(tx.error)})}
+async function scanHandle(h){
+  const out=[];let skipped=0,pending=[];
+  async function flush(){const batch=pending;pending=[];await Promise.all(batch.map(async([entry,name,path])=>{try{const file=await entry.getFile();out.push({name,path,modified:file.lastModified,size:file.size,handle:entry})}catch{skipped++}}));$("folderMeta").textContent="Scanning… "+out.length.toLocaleString()+" PDFs found"}
+  async function walk(dir,prefix){for await(const [name,entry] of dir.entries()){if(entry.kind==="directory"){try{await walk(entry,prefix+name+"/")}catch{skipped++}}else if(/\.pdf$/i.test(name)){pending.push([entry,name,prefix+name]);if(pending.length>=32)await flush()}}}
+  await walk(h,h.name+"/");await flush();return {folder:h.name,records:out,connected:true,warning:skipped?skipped+" unreadable file(s) or folders skipped.":""}
+}
+async function keepFolder(h){try{await dbSet("folder",{name:h.name,handle:h})}catch{try{localStorage.setItem("drawing-finder.folder",h.name)}catch{}notify("Folder access cannot be stored in this browser. Reconnect after reopening.",true)}}
+async function selectFolder(reconnect=false){
+  if(busy)return;closeMenu();setBusy(true);try{
+    if(native){const s=await api("choose");if(!s.cancelled)applyState(s);return}
+    if(reconnect&&handle){const permission=await handle.requestPermission({mode:"read"});if(permission==="granted")applyState(await scanHandle(handle));else notify("Access was not allowed. Select Reconnect and allow access.",true);return}
+    if("showDirectoryPicker" in window){try{const h=await window.showDirectoryPicker({mode:"read"});const state=await scanHandle(h);handle=h;applyState(state);await keepFolder(h);return}catch(e){if(e.name==="AbortError")return;if(e.name!=="SecurityError"&&e.name!=="NotAllowedError")throw e}}
+    $("folderInput").value="";$("folderInput").click();
+  }catch(e){notify(e.message||"Could not access folder.",true)}finally{setBusy(false);if(ready)el.search.focus()}
+}
+$("folderInput").addEventListener("change",async e=>{const files=Array.from(e.target.files||[]);if(!files.length)return;setBusy(true);try{handle=null;const root=files[0].webkitRelativePath.split("/")[0]||"Selected folder";applyState({folder:root,connected:true,records:files.filter(f=>/\.pdf$/i.test(f.name)).map(f=>({name:f.name,path:f.webkitRelativePath||f.name,modified:f.lastModified,size:f.size,file:f}))});try{await dbSet("folder",{name:root})}catch{}try{localStorage.setItem("drawing-finder.folder",root)}catch{}notify("Folder selected. This browser may require reconnecting after reopening.")}finally{setBusy(false)}});
+async function refresh(){if(busy||!ready)return;closeMenu();setBusy(true);try{if(native)applyState(await api("refresh"));else if(handle)applyState(await scanHandle(handle));else{setBusy(false);await selectFolder();return}}catch(e){notify(e.message||"Refresh failed.",true)}finally{setBusy(false)}}
+async function disconnect(){if(busy)return;closeMenu();if(!confirm("Disconnect this drawing folder? Your PDFs will not be changed."))return;try{if(native)applyState(await api("disconnect"));else{handle=null;try{await dbSet("folder",null)}catch{}try{localStorage.removeItem("drawing-finder.folder")}catch{}applyState({})}}catch(e){notify(e.message,true)}}
+async function openDrawing(r){
+  if(native){try{await api("open",{id:r.id})}catch(e){notify(e.message,true)}return}
+  // Browser PDF handling is controlled by the browser, not this standalone file.
+  let child=window.open("about:blank","_blank");if(child){try{child.opener=null;child.document.title="Opening PDF…"}catch{}}
+  try{const file=r.handle?await r.handle.getFile():r.file;if(!file)throw new Error("Reconnect the folder to open this PDF.");
+    const url=URL.createObjectURL(file.type==="application/pdf"?file:new Blob([file],{type:"application/pdf"}));
+    if(child)child.location.replace(url);else{const a=document.createElement("a");a.href=url;a.download=r.name;a.click()}setTimeout(()=>URL.revokeObjectURL(url),180000);
+  }catch(e){if(child)child.close();notify(e.message||"Could not open PDF.",true)}
+}
+function closeMenu(){$("menu").hidden=true;$("menuBtn").setAttribute("aria-expanded","false")}
+$("menuBtn").onclick=()=>{const open=$("menu").hidden;$("menu").hidden=!open;$("menuBtn").setAttribute("aria-expanded",String(open))};
+document.addEventListener("click",e=>{if(!e.target.closest(".tools-wrap"))closeMenu()});document.addEventListener("keydown",e=>{if(e.key==="Escape")closeMenu()});
+$("chooseMenu").onclick=()=>selectFolder();$("folderBtn").onclick=()=>selectFolder(!ready&&!!folderName);$("emptyChoose").onclick=()=>selectFolder(!ready&&!!folderName);$("reconnectMenu").onclick=()=>selectFolder(true);$("refreshMenu").onclick=refresh;$("removeMenu").onclick=disconnect;
+$("clearBtn").onclick=()=>{el.search.value="";limit=100;render();el.search.focus()};el.search.oninput=()=>{limit=100;clearTimeout(searchTimer);searchTimer=setTimeout(render,80)};el.sort.onchange=()=>{limit=100;render()};$("moreBtn").onclick=()=>{const start=limit;limit+=100;appendRows(start,Math.min(limit,visible.length))};
+function rows(){return Array.from(el.list.children)}
+el.search.onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();clearTimeout(searchTimer);render();if(!el.results.hidden)openDrawing(visible[0].r)}else if(e.key==="ArrowDown"&&!el.results.hidden){e.preventDefault();rows()[0]?.focus()}else if(e.key==="Escape"){el.search.value="";render()}};
+el.list.onkeydown=e=>{const i=rows().indexOf(document.activeElement);if(i<0)return;if(e.key==="ArrowDown"){e.preventDefault();rows()[i+1]?.focus()}else if(e.key==="ArrowUp"){e.preventDefault();(rows()[i-1]||el.search).focus()}else if(e.key==="Escape")el.search.focus()};
+document.addEventListener("keydown",e=>{if(e.key==="/"&&document.activeElement!==el.search&&!$("help").open){e.preventDefault();el.search.select();el.search.focus()}});
+function updateTheme(){const t=document.documentElement.dataset.theme||"system";$("themeMenu").textContent="Theme: "+t[0].toUpperCase()+t.slice(1)}
+$("themeMenu").onclick=()=>{const t=document.documentElement.dataset.theme||"system";const n=t==="system"?"light":t==="light"?"dark":"system";if(n==="system")delete document.documentElement.dataset.theme;else document.documentElement.dataset.theme=n;try{localStorage.setItem("drawing-finder.theme",n)}catch{}updateTheme();closeMenu()};
+$("helpMenu").onclick=()=>{closeMenu();$("help").showModal()};$("closeHelp").onclick=()=>$("help").close();$("helpOpen").textContent=native?"Click a result to open the original PDF in your default PDF app.":"Click a result to open it using your browser’s PDF handling. For the Windows default PDF reader, run the Windows portable edition.";
+$("quitMenu").hidden=!native||Boolean(tauri);$("quitMenu").onclick=async()=>{closeMenu();if(confirm("Exit Drawing Finder?")){try{await api("quit");document.body.textContent="Drawing Finder has closed. You may close this window."}catch(e){notify(e.message,true)}}};
+async function init(){updateTheme();updateFolder();if(native){setBusy(true);try{applyState(await api("state"))}catch(e){notify(e.message,true)}finally{setBusy(false)}return}
+  try{let saved=await dbGet("folder");if(!saved){try{folderName=localStorage.getItem("drawing-finder.folder")||""}catch{}}if(saved){folderName=saved.name||"";handle=saved.handle||null;if(handle&&await handle.queryPermission({mode:"read"})==="granted"){setBusy(true);applyState(await scanHandle(handle));setBusy(false);return}}}catch{try{folderName=localStorage.getItem("drawing-finder.folder")||""}catch{}}finally{setBusy(false)}updateFolder();render()
+}
+init().then(()=>el.search.focus());
+if(native&&!tauri)setInterval(()=>api('ping').catch(()=>{}),30000);
+</script>
+</body>
+</html>
